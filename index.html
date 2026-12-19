@@ -58,7 +58,7 @@ $("bk").onclick=()=>$("sh").classList.remove("on");$("pv").onclick=()=>{off--;re
 $("list").onclick=async e=>{const b=e.target.closest(".del");if(!b||!confirm("Ləğv edilsin?"))return;await post({action:"cancel",id:b.dataset.id});rows=rows.filter(x=>x.id!==b.dataset.id);open_(cur)};
 $("fs").innerHTML=Object.keys(SV).map(k=>`<label><input type=checkbox value="${k}">${k}</label>`).join("");
 const chosen=()=>[...document.querySelectorAll("#fs input:checked")].map(x=>x.value);
-$("fs").onchange=e=>{e.target.parentNode.classList.toggle("on",e.target.checked);const c=chosen();$("tot").textContent=c.length?c.reduce((a,k)=>a+PR[k],0)+" AZN · "+(c.reduce((a,k)=>a+SV[k],0)/60)+" saat":""};
+$("fs").onchange=e=>{e.target.parentNode.classList.toggle("on",e.target.checked);const c=chosen();$("tot").textContent=c.length?c.reduce((a,k)=>a+PR[k],0)+" AZN":""};
 $("add").onclick=()=>{$("fd").value=cur||iso(new Date());$("fm").classList.add("on")};$("fx").onclick=()=>$("fm").classList.remove("on");
 $("fok").onclick=async()=>{const c=chosen();if(!c.length){alert("Xidmət seçin");return}await post({action:"manual",date:$("fd").value,time:$("ft").value,name:$("fn").value||"Müştəri",phone:$("fp").value,svc:c.join(", "),ton:"",price:c.reduce((a,k)=>a+PR[k],0),min:c.reduce((a,k)=>a+SV[k],0),col:""});document.querySelectorAll("#fs label").forEach(l=>l.classList.remove("on"));document.querySelectorAll("#fs input").forEach(x=>x.checked=false);$("tot").textContent="";$("fm").classList.remove("on");$("fn").value=$("fp").value="";load()};
 render();load();setInterval(load,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
