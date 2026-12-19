@@ -5,11 +5,11 @@
 header{background:linear-gradient(150deg,#f7a8c1,#e9719a);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 4px 14px #e9719a55}
 header h1{margin:0;font-size:20px}header small{opacity:.9}.nav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .nav button{background:#fff3;border:0;color:#fff;font-size:20px;border-radius:12px;width:44px;height:38px}.nav b{font-size:15px}
-#days{padding:12px;display:grid;gap:10px}.day{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 2px 10px #e9719a22;display:flex;align-items:center;gap:12px;border:2px solid transparent}
-.day.today{border-color:#e9719a}.day .dt{width:52px;text-align:center}.day .dt small{display:block;color:#a31249;font-size:12px;text-transform:uppercase}.day .dt b{font-size:24px}
-.day .bar{flex:1}.track{height:12px;background:#f6e3ea;border-radius:8px;overflow:hidden;margin:6px 0 4px}.fill{height:100%;border-radius:8px}
-.day .t{font-size:13px;display:flex;justify-content:space-between;color:#7a5666}.badge{font-weight:700;font-size:12px;padding:3px 9px;border-radius:10px}
-.g{background:#c8f0d4;color:#17693a}.a{background:#ffe3a8;color:#8a5a00}.r{background:#ffc3d3;color:#a31249}
+#days{padding:10px 8px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.wd{text-align:center;font-size:12px;font-weight:700;color:#a31249;padding:4px 0}
+.day{background:#fff;border-radius:12px;min-height:74px;padding:4px 2px;box-shadow:0 1px 6px #e9719a22;border:2px solid transparent;text-align:center;overflow:hidden}.day.out{opacity:.35}.day.empty0{background:transparent;box-shadow:none}
+.day.today{border-color:#e9719a}.day b{display:block;font-size:15px;margin-bottom:2px}.day .em{font-size:14px;line-height:1.15;word-break:break-all}.day .em i{font-style:normal;font-size:11px;font-weight:700;color:#a31249}
+.day.g{background:#e6f8ec}.day.a{background:#fff1cf}.day.r{background:#ffd9e4}.day .nw{display:block;width:8px;height:8px;border-radius:50%;background:#e9719a;margin:2px auto 0}
+.lg{display:flex;gap:10px;justify-content:center;font-size:12px;padding:0 8px;color:#7a5666}.lg span:before{content:"";display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:4px;vertical-align:-1px}.lg .g:before{background:#bfeccd}.lg .a:before{background:#ffe3a8}.lg .r:before{background:#ffc3d3}
 .sheet{position:fixed;inset:0;background:#fff5f8;z-index:10;overflow:auto;display:none;padding-bottom:100px}.sheet.on{display:block}
 .card{background:#fff;margin:10px 12px;border-radius:18px;padding:14px;box-shadow:0 2px 10px #e9719a22;display:grid;grid-template-columns:62px 1fr;gap:12px}
 .card .tm{font-weight:800;font-size:17px}.card .tm small{display:block;font-weight:400;color:#7a5666;font-size:12px}
@@ -23,38 +23,40 @@ header h1{margin:0;font-size:20px}header small{opacity:.9}.nav{display:flex;alig
 .empty{text-align:center;color:#a07888;padding:40px 20px}#st{font-size:12px;opacity:.9}
 </style></head><body>
 <header><h1>💅 Aysun · Qrafik</h1><small id="st">yüklənir…</small><div class="nav"><button id="pv">‹</button><b id="wk"></b><button id="nx">›</button></div></header>
-<div id="days"></div>
+<div id="days"></div><div class="lg"><span class="g">boş</span><span class="a">orta</span><span class="r">dolu</span></div>
 <div class="sheet" id="sh"><div class="top"><button id="bk">←</button><b id="shT" style="font-size:18px"></b></div><div id="list"></div></div>
 <button class="fab" id="add">＋ Müştəri</button>
 <div class="form" id="fm"><div><b style="font-size:18px">Yeni qeyd</b><input id="fn" placeholder="Ad"><input id="fp" placeholder="Telefon" inputmode="tel"><input id="fd" type="date"><input id="ft" type="time" value="10:00"><div class="chips" id="fs"></div><div id="tot"></div><button id="fok">Əlavə et</button><button id="fx" style="background:#f1e0e6;color:#a31249">Bağla</button></div></div>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxPM-F4sDBvvylebCJHvCxRvgf7agWuSdFa4yWiFeGV_2cokQAMlOFp1Y__OyZfTfnRmg/exec";const WORK=540,OPEN=10;
 const SV={"Manikür":60,"Shellac":90,"Karreksiya":120,"Tipsiqaynaq":150,"Üst forma":180,"Sadə pedikür":60,"Spa pedikür":90,"Ayaq shellac":60};const PR={"Manikür":10,"Shellac":15,"Karreksiya":20,"Tipsiqaynaq":25,"Üst forma":30,"Sadə pedikür":15,"Spa pedikür":20,"Ayaq shellac":15};
-const AZD=["Bazar","B.ertəsi","Ç.axşamı","Çərşənbə","C.axşamı","Cümə","Şənbə"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
+const AZMF=["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];const AZD=["Bazar","B.ertəsi","Ç.axşamı","Çərşənbə","C.axşamı","Cümə","Şənbə"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
 const $=i=>document.getElementById(i);
 const h=location.hash.match(/k=(\w+)/);if(h){localStorage.k=h[1];history.replaceState(null,"",location.pathname)}
 const K=localStorage.k||"";let rows=JSON.parse(localStorage.rows||"[]"),seen=JSON.parse(localStorage.seen||"[]"),off=0,cur=null;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mon=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
 const hm=t=>{const[a,b]=t.split(":");return+a*60+ +b};const fm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-function render(){const m=mon(),days=[];for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);days.push(d)}
- const e=new Date(days[6]);$("wk").textContent=days[0].getDate()+" "+AZM[days[0].getMonth()]+" – "+e.getDate()+" "+AZM[e.getMonth()];
- const td=iso(new Date());
- $("days").innerHTML=days.map(d=>{const r=rows.filter(x=>x.date===iso(d));const mins=r.reduce((a,x)=>a+(+x.min||60),0);const p=Math.min(100,Math.round(mins/WORK*100));
-  const c=p<40?["g","#7fd8a0","Boşdur"]:p<75?["a","#f5c15a","Orta"]:["r","#e9719a","Dolu"];
-  const nw=r.filter(x=>!seen.includes(x.id)).length;
-  return `<div class="day ${iso(d)===td?"today":""}" data-d="${iso(d)}"><div class="dt"><small>${AZD[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b></div><div class="bar"><div class="track"><div class="fill" style="width:${p}%;background:${c[1]}"></div></div><div class="t"><span>${r.length} müştəri · ${(mins/60).toFixed(1).replace(".0","")} saat</span><span class="badge ${c[0]}">${c[2]}</span></div></div>${nw?`<span class="new">yeni ${nw}</span>`:""}</div>`}).join("")}
+function render(){const t=new Date();t.setHours(0,0,0,0);const f=new Date(t.getFullYear(),t.getMonth()+off,1);
+ $("wk").textContent=AZMF[f.getMonth()]+" "+f.getFullYear();
+ const st=new Date(f);st.setDate(1-((f.getDay()+6)%7));const td=iso(t);let h=["B.e","Ç.a","Çər","C.a","Cüm","Şən","Baz"].map(x=>`<div class="wd">${x}</div>`).join("");
+ for(let i=0;i<42;i++){const d=new Date(st);d.setDate(st.getDate()+i);if(i>=35&&d.getMonth()!==f.getMonth())break;
+  const out=d.getMonth()!==f.getMonth();const r=rows.filter(x=>x.date===iso(d));const mins=r.reduce((a,x)=>a+(+x.min||60),0);const p=mins/WORK;
+  const c=!r.length?"":p<.4?"g":p<.75?"a":"r";const nw=r.some(x=>!seen.includes(x.id));
+  const em=r.length?r.slice(0,4).map(()=>"👩").join("")+(r.length>4?`<i>+${r.length-4}</i>`:""):"";
+  h+=`<div class="day ${c} ${out?"out":""} ${iso(d)===td?"today":""}" data-d="${iso(d)}"><b>${d.getDate()}</b><div class="em">${em}</div>${nw?'<span class="nw"></span>':""}</div>`}
+ $("days").innerHTML=h}
 function open_(d){cur=d;const r=rows.filter(x=>x.date===d).sort((a,b)=>hm(a.time)-hm(b.time));const dd=new Date(d+"T00:00");
  $("shT").textContent=AZD[dd.getDay()]+", "+dd.getDate()+" "+AZM[dd.getMonth()];
  $("list").innerHTML=r.length?r.map(x=>{const ph=String(x.phone).replace(/[^\d+]/g,"");const wp=ph.replace(/^\+/,"").replace(/^0/,"994");
   return `<div class="card"><div class="tm">${x.time}<small>→ ${fm(hm(x.time)+(+x.min||60))}</small></div><div><h3>${x.name}${seen.includes(x.id)?"":'<span class="new">yeni</span>'}</h3><p>💅 ${x.svc}</p><p><span class="sw" style="background:${x.col||"#eee"}"></span>${x.ton||"-"} · ${x.price} AZN</p><p>📞 ${ph||"-"}</p>${x.ref?`<p>🎁 Dəvət edən: <b>${x.ref}</b> (hədiyyə verilməlidir)</p>`:""}<div class="act">${ph?`<a class="call" href="tel:${ph}">Zəng</a><a class="wa" href="https://wa.me/${wp}">WhatsApp</a>`:""}<button class="del" data-id="${x.id}">Ləğv et</button></div></div></div>`}).join(""):'<div class="empty">Bu gün müştəri yoxdur 🌸</div>';
  r.forEach(x=>{if(!seen.includes(x.id))seen.push(x.id)});localStorage.seen=JSON.stringify(seen);$("sh").classList.add("on");render()}
 async function load(){if(!API||!K){$("st").textContent="bağlantı qurulmayıb";render();return}
- try{const r=await (await fetch(API+"?k="+K)).json();if(r.rows){rows=r.rows;if(!window.jmp){window.jmp=1;const m0=mon(),m1=new Date(m0);m1.setDate(m1.getDate()+7);if(!rows.some(x=>x.date>=iso(m0)&&x.date<iso(m1))){const f=rows.filter(x=>x.date>=iso(m0)).map(x=>x.date).sort()[0];if(f)off=Math.floor((new Date(f+"T00:00")-m0)/6048e5)}}localStorage.rows=JSON.stringify(rows);$("st").textContent="yeniləndi "+new Date().toTimeString().slice(0,5)}else $("st").textContent="açar səhvdir"}catch(e){$("st").textContent="oflayn (son məlumat)"}
+ try{const r=await (await fetch(API+"?k="+K)).json();if(r.rows){rows=r.rows;if(!window.jmp){window.jmp=1;const n=new Date(),m=n.getFullYear()*12+n.getMonth();if(!rows.some(x=>x.date.slice(0,7)===iso(n).slice(0,7))){const fu=rows.filter(x=>x.date>=iso(n)).map(x=>x.date).sort()[0];if(fu)off=+fu.slice(0,4)*12+ +fu.slice(5,7)-1-m}}localStorage.rows=JSON.stringify(rows);$("st").textContent="yeniləndi "+new Date().toTimeString().slice(0,5)}else $("st").textContent="açar səhvdir"}catch(e){$("st").textContent="oflayn (son məlumat)"}
  render();if($("sh").classList.contains("on"))open_(cur)}
 async function post(o){o.k=K;await fetch(API,{method:"POST",body:JSON.stringify(o)})}
 $("days").onclick=e=>{const d=e.target.closest(".day");if(d)open_(d.dataset.d)};
-$("bk").onclick=()=>$("sh").classList.remove("on");$("pv").onclick=()=>{off--;render()};$("nx").onclick=()=>{off++;render()};
+$("bk").onclick=()=>$("sh").classList.remove("on");$("pv").onclick=()=>{off--;render()};$("nx").onclick=()=>{off++;render()};$("wk").onclick=()=>{off=0;render()};
 $("list").onclick=async e=>{const b=e.target.closest(".del");if(!b||!confirm("Ləğv edilsin?"))return;await post({action:"cancel",id:b.dataset.id});rows=rows.filter(x=>x.id!==b.dataset.id);open_(cur)};
 $("fs").innerHTML=Object.keys(SV).map(k=>`<label><input type=checkbox value="${k}">${k}</label>`).join("");
 const chosen=()=>[...document.querySelectorAll("#fs input:checked")].map(x=>x.value);
