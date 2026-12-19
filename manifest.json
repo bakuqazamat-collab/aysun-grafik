@@ -1,1 +1,1 @@
-{"name":"Aysun Qrafik","short_name":"Qrafik","start_url":"./","display":"standalone","background_color":"#fff5f8","theme_color":"#c0287f","icons":[{"src":"icon.png?v=3","sizes":"512x512","type":"image/png"}]}
+{"name":"Aysun Qrafik","short_name":"Qrafik","start_url":"./","display":"standalone","background_color":"#fff5f8","theme_color":"#c0287f","icons":[{"src":"app-icon.png","sizes":"512x512","type":"image/png"}]}
