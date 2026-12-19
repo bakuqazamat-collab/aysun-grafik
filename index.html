@@ -27,13 +27,13 @@ header h1{margin:0;font-size:20px}header small{opacity:.9}.nav{display:flex;alig
 <div class="sheet" id="sh"><div class="top"><button id="bk">←</button><b id="shT" style="font-size:18px"></b></div><div id="list"></div></div>
 <button class="fab" id="add">＋ Müştəri</button>
 <div class="form" id="fm"><div><b style="font-size:18px">Yeni qeyd</b><input id="fn" placeholder="Ad"><input id="fp" placeholder="Telefon" inputmode="tel"><select id="fd"></select><select id="ft"></select><div class="chips" id="fs"></div><div id="tot"></div><button id="fok">Əlavə et</button><button id="fx" style="background:#f1e0e6;color:#a31249">Bağla</button></div></div>
-<script>
+<script>addEventListener("unhandledrejection",ev=>{const e=document.getElementById("st");if(e)e.textContent="xəta: "+(ev.reason&&ev.reason.message||ev.reason)});window.onerror=(m,u,l,c)=>{const e=document.getElementById("st");if(e)e.textContent="xəta: "+m+" #"+l+":"+c};
 const API="https://script.google.com/macros/s/AKfycbxPM-F4sDBvvylebCJHvCxRvgf7agWuSdFa4yWiFeGV_2cokQAMlOFp1Y__OyZfTfnRmg/exec";const WORK=540,OPEN=10;
 const SV={"Manikür":60,"Shellac":90,"Karreksiya":120,"Tipsiqaynaq":150,"Üst forma":180,"Sadə pedikür":60,"Spa pedikür":90,"Ayaq shellac":60};const PR={"Manikür":10,"Shellac":15,"Karreksiya":20,"Tipsiqaynaq":25,"Üst forma":30,"Sadə pedikür":15,"Spa pedikür":20,"Ayaq shellac":15};
 const AZMF=["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];const AZD=["Bazar","B.ertəsi","Ç.axşamı","Çərşənbə","C.axşamı","Cümə","Şənbə"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
 const $=i=>document.getElementById(i);
 const h=location.hash.match(/k=(\w+)/);if(h){localStorage.k=h[1];history.replaceState(null,"",location.pathname)}
-let K=localStorage.k||"f6ca2c27f8e6a8d0";let rows=JSON.parse(localStorage.rows||"[]"),seen=JSON.parse(localStorage.seen||"[]"),off=0,cur=null;
+let K=localStorage.k||"f6ca2c27f8e6a8d0";let rows=[],seen=[];try{rows=JSON.parse(localStorage.rows||"[]");seen=JSON.parse(localStorage.seen||"[]")}catch(e){}if(!Array.isArray(rows))rows=[];if(!Array.isArray(seen))seen=[];let off=0,cur=null;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mon=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
 const hm=t=>{const[a,b]=t.split(":");return+a*60+ +b};const fm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
