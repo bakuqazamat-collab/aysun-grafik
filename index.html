@@ -23,7 +23,7 @@ header h1{margin:0;font-size:20px}header small{opacity:.9}.nav{display:flex;alig
 .empty{text-align:center;color:#a07888;padding:40px 20px}#st{font-size:12px;opacity:.9}
 </style></head><body>
 <header><h1>💅 Aysun · Qrafik</h1><small id="st">yüklənir…</small><div class="nav"><button id="pv">‹</button><b id="wk"></b><button id="nx">›</button></div></header>
-<div id="days"></div><div class="lg"><span class="g">boş</span><span class="a">orta</span><span class="r">dolu</span></div>
+<div id="kb" style="display:none;margin:12px;padding:16px;background:#fff;border-radius:18px;box-shadow:0 2px 10px #e9719a33"><b>🔑 Giriş kodu</b><p style="font-size:14px;color:#7a5666;margin:6px 0">Kodu bir dəfə daxil edin.</p><input id="ki" placeholder="Kod" style="width:100%;padding:13px;border:2px solid #f3c3d2;border-radius:12px;font-size:16px;margin-bottom:8px"><button id="ko" style="width:100%;padding:13px;border:0;border-radius:14px;background:#e9719a;color:#fff;font-size:16px;font-weight:700">Daxil ol</button></div><div id="days"></div><div class="lg"><span class="g">boş</span><span class="a">orta</span><span class="r">dolu</span></div>
 <div class="sheet" id="sh"><div class="top"><button id="bk">←</button><b id="shT" style="font-size:18px"></b></div><div id="list"></div></div>
 <button class="fab" id="add">＋ Müştəri</button>
 <div class="form" id="fm"><div><b style="font-size:18px">Yeni qeyd</b><input id="fn" placeholder="Ad"><input id="fp" placeholder="Telefon" inputmode="tel"><select id="fd"></select><select id="ft"></select><div class="chips" id="fs"></div><div id="tot"></div><button id="fok">Əlavə et</button><button id="fx" style="background:#f1e0e6;color:#a31249">Bağla</button></div></div>
@@ -33,7 +33,7 @@ const SV={"Manikür":60,"Shellac":90,"Karreksiya":120,"Tipsiqaynaq":150,"Üst fo
 const AZMF=["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"];const AZD=["Bazar","B.ertəsi","Ç.axşamı","Çərşənbə","C.axşamı","Cümə","Şənbə"],AZM=["yan","fev","mar","apr","may","iyn","iyl","avq","sen","okt","noy","dek"];
 const $=i=>document.getElementById(i);
 const h=location.hash.match(/k=(\w+)/);if(h){localStorage.k=h[1];history.replaceState(null,"",location.pathname)}
-const K=localStorage.k||"";let rows=JSON.parse(localStorage.rows||"[]"),seen=JSON.parse(localStorage.seen||"[]"),off=0,cur=null;
+let K=localStorage.k||"";let rows=JSON.parse(localStorage.rows||"[]"),seen=JSON.parse(localStorage.seen||"[]"),off=0,cur=null;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const mon=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
 const hm=t=>{const[a,b]=t.split(":");return+a*60+ +b};const fm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
@@ -51,9 +51,10 @@ function open_(d){cur=d;const r=rows.filter(x=>x.date===d).sort((a,b)=>hm(a.time
  $("list").innerHTML=r.length?r.map(x=>{const ph=String(x.phone).replace(/[^\d+]/g,"");const wp=ph.replace(/^\+/,"").replace(/^0/,"994");
   return `<div class="card"><div class="tm">${x.time}<small>→ ${fm(hm(x.time)+(+x.min||60))}</small></div><div><h3>${x.name}${seen.includes(x.id)?"":'<span class="new">yeni</span>'}</h3><p>💅 ${x.svc}</p><p><span class="sw" style="background:${x.col||"#eee"}"></span>${x.ton||"-"} · ${x.price} AZN</p><p>📞 ${ph||"-"}</p>${x.ref?`<p>🎁 Dəvət edən: <b>${x.ref}</b> (hədiyyə verilməlidir)</p>`:""}<div class="act">${ph?`<a class="call" href="tel:${ph}">Zəng</a><a class="wa" href="https://wa.me/${wp}">WhatsApp</a>`:""}<button class="del" data-id="${x.id}">Ləğv et</button></div></div></div>`}).join(""):'<div class="empty">Bu gün müştəri yoxdur 🌸</div>';
  r.forEach(x=>{if(!seen.includes(x.id))seen.push(x.id)});localStorage.seen=JSON.stringify(seen);$("sh").classList.add("on");render()}
-async function load(){if(!API||!K){$("st").textContent="bağlantı qurulmayıb";render();return}
- try{const r=await (await fetch(API+"?k="+K)).json();if(r.rows){rows=r.rows;if(!window.jmp){window.jmp=1;const n=new Date(),m=n.getFullYear()*12+n.getMonth();if(!rows.some(x=>x.date.slice(0,7)===iso(n).slice(0,7))){const fu=rows.filter(x=>x.date>=iso(n)).map(x=>x.date).sort()[0];if(fu)off=+fu.slice(0,4)*12+ +fu.slice(5,7)-1-m}}localStorage.rows=JSON.stringify(rows);$("st").textContent="yeniləndi "+new Date().toTimeString().slice(0,5)}else $("st").textContent="açar səhvdir"}catch(e){$("st").textContent="oflayn (son məlumat)"}
+async function load(){$("kb").style.display=K?"none":"block";if(!API||!K){$("st").textContent="kod lazımdır";render();return}
+ try{const r=await (await fetch(API+"?k="+K)).json();if(r.rows){rows=r.rows;if(!window.jmp){window.jmp=1;const n=new Date(),m=n.getFullYear()*12+n.getMonth();if(!rows.some(x=>x.date.slice(0,7)===iso(n).slice(0,7))){const fu=rows.filter(x=>x.date>=iso(n)).map(x=>x.date).sort()[0];if(fu)off=+fu.slice(0,4)*12+ +fu.slice(5,7)-1-m}}localStorage.rows=JSON.stringify(rows);$("st").textContent="yeniləndi "+new Date().toTimeString().slice(0,5)}else{$("st").textContent="kod səhvdir";localStorage.removeItem("k");K="";$("kb").style.display="block"}}catch(e){$("st").textContent="oflayn (son məlumat)"}
  render();if($("sh").classList.contains("on"))open_(cur)}
+$("ko").onclick=()=>{const v=$("ki").value.trim();if(v){localStorage.k=K=v;load()}};
 async function post(o){o.k=K;await fetch(API,{method:"POST",body:JSON.stringify(o)})}
 $("days").onclick=e=>{const d=e.target.closest(".day");if(d)open_(d.dataset.d)};
 $("bk").onclick=()=>$("sh").classList.remove("on");$("pv").onclick=()=>{off--;render()};$("nx").onclick=()=>{off++;render()};$("wk").onclick=()=>{off=0;render()};
